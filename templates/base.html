@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Зал{% endblock %} · Кафе Липа</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<header><div class="bar"><a class="brand" href="/">Липа <small>кафе</small></a>
+<nav>{% for path,label in [('/','Зал'),('/menu','Меню'),('/sales','Продажі')] %}
+<a href="{{ path }}" {% if request.path==path or (path=='/' and request.path.startswith('/orders')) %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav></div></header>
+<main>{% block content %}{% endblock %}</main>
+</html>

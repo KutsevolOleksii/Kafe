@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Меню{% endblock %}
+{% block content %}<h1>Меню кафе</h1>
+<form class="inline" method="get"><label>Пошук за назвою<input name="q" value="{{ search }}" placeholder="Наприклад, капучино"></label><button>Знайти</button>{% if search %}<a href="/menu">Скинути</a>{% endif %}</form>
+<div class="columns"><article><h2>Страви та напої</h2>{% for d in dishes %}
+<details><summary><span>{{ d.name }}<small>{{ d.category }} · {{ 'У продажу' if d.available else 'Недоступно' }}</small></span><b>{{ d.price|money }}</b></summary>
+<form class="inline" method="post"><input type="hidden" name="id" value="{{ d.id }}"><label>Ціна, грн<input name="price" type="number" min=".01" max="999999" step=".01" required value="{{ d.price }}"></label><label><input type="checkbox" name="available" {% if d.available %}checked{% endif %}> У продажу</label><button>Зберегти</button></form></details>
+{% else %}<p>Страв за цим запитом не знайдено.</p>{% endfor %}</article>
+<article><h2>Нова позиція</h2><form method="post"><label>Назва<input name="name" required maxlength="80"></label><label>Категорія<select name="category">{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+<label>Ціна, грн<input name="price" type="number" required min=".01" max="999999" step=".01"></label><button>Додати до меню</button></form></article></div>
+{% endblock %}

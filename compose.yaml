@@ -1,0 +1,32 @@
+name: cafe-course
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cafe
+      POSTGRES_USER: cafe
+      POSTGRES_PASSWORD: ${CAFE_DB_PASSWORD:-cafe_local_demo}
+      TZ: Europe/Kyiv
+    volumes:
+      - cafe_data:/var/lib/postgresql/data
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cafe -d cafe"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    environment:
+      PGHOST: db
+      PGDATABASE: cafe
+      PGUSER: cafe
+      PGPASSWORD: ${CAFE_DB_PASSWORD:-cafe_local_demo}
+      PGTZ: Europe/Kyiv
+    ports:
+      - "127.0.0.1:${CAFE_PORT:-8086}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  cafe_data:

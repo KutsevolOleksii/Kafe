@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Замовлення №{{ order.id }}{% endblock %}
+{% block content %}
+<a href="/">← До залу</a><h1>Замовлення №{{ order.id }}</h1>
+<p class="sub">Столик {{ order.table_id }} · {{ order.waiter }} · {{ order.opened_at.strftime('%d.%m.%Y %H:%M') }}</p>
+<div class="columns"><article><span class="status">{{ 'Оплачено' if order.paid_at else 'Відкрито' }}</span><h2>Рахунок</h2>
+{% for i in items %}<div class="row"><div><strong>{{ i.name }}</strong><div>{{ i.quantity }} × {{ i.unit_price|money }}</div></div><b>{{ (i.quantity*i.unit_price)|money }}</b>
+{% if not order.paid_at %}<form action="/orders/{{ order.id }}/remove" method="post"><input type="hidden" name="item" value="{{ i.id }}"><button class="quiet" aria-label="Вилучити {{ i.name }}">Вилучити</button></form>{% endif %}</div>
+{% else %}<p>У замовленні ще немає страв.</p>{% endfor %}
+<div class="row"><b>Разом</b><strong>{{ total|money }}</strong></div>
+{% if not order.paid_at %}<form method="post" action="/orders/{{ order.id }}/{{ 'pay' if items else 'cancel' }}"><button>{{ 'Підтвердити оплату' if items else 'Скасувати порожнє замовлення' }}</button></form>
+{% else %}<p>Час оплати · {{ order.paid_at.strftime('%d.%m.%Y %H:%M') }}</p>{% endif %}</article>
+{% if not order.paid_at %}<article><h2>Додати до рахунку</h2><form method="post" action="/orders/{{ order.id }}/add">
+<label>Страва або напій<select name="dish" required>{% for d in dishes %}<option value="{{ d.id }}">{{ d.name }} · {{ d.price|money }}</option>{% endfor %}</select></label>
+<label>Кількість<input type="number" name="quantity" value="1" min="1" max="99" required></label><button>Додати позицію</button></form></article>{% endif %}</div>
+{% endblock %}

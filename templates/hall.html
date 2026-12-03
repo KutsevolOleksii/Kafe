@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Зал кафе</h1>
+<p class="sub">{{ tables|rejectattr('order_id')|list|length }} вільних із {{ tables|length }} столиків</p>
+<div class="grid">{% for t in tables %}
+<article><div class="line"><span class="status {{ 'busy' if t.order_id }}">{{ 'Зайнято' if t.order_id else 'Вільно' }}</span><span>Місць · {{ t.seats }}</span></div>
+<h2>Столик {{ t.id }}</h2>
+{% if t.order_id %}<p>{{ t.waiter }} · {{ t.total|money }}</p><a class="button" href="/orders/{{ t.order_id }}">Замовлення №{{ t.order_id }}</a>
+{% else %}<form method="post" action="/orders"><input type="hidden" name="table" value="{{ t.id }}">
+<label>Офіціант<select name="staff">{% for s in staff %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+<button>Відкрити замовлення</button></form>{% endif %}</article>{% endfor %}</div>
+{% endblock %}

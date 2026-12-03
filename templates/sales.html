@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Продажі{% endblock %}
+{% block content %}<h1>Продажі за день</h1>
+<form class="inline"><label>Дата оплати<input type="date" name="day" value="{{ day }}" required></label><button>Показати</button></form>
+<div class="banner"><span>Виторг за день<strong>{{ total|money }}</strong></span><span>Оплачені рахунки<strong>{{ receipts|length }}</strong></span></div>
+<div class="columns"><article><h2>Оплачені рахунки</h2>{% for r in receipts %}
+<a class="row" href="/orders/{{ r.id }}"><span>№{{ r.id }} · Столик {{ r.table_id }}<small>{{ r.paid_at.strftime('%H:%M') }} · {{ r.name }}</small></span><b>{{ r.total|money }}</b></a>
+{% else %}<p>За цей день оплат ще немає.</p>{% endfor %}</article><article><h2>Продажі страв</h2>
+{% for p in popular %}<div class="row"><span>{{ p.name }}<small>{{ p.qty }} шт.</small></span><b>{{ p.revenue|money }}</b></div>{% else %}<p>Після оплати тут з’являться продані позиції.</p>{% endfor %}</article></div>{% endblock %}
